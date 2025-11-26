@@ -7,12 +7,10 @@ from diffusers import StableDiffusionPipeline
 from PIL import Image, ImageDraw
 import streamlit as st
 
-# ------------------------------
-# 1. Load the model (cached already)
-# ------------------------------
+# 1. Load the model 
 @st.cache_resource
 def load_pipeline():
-    # Same model you already downloaded
+
     model_id = "sd-legacy/stable-diffusion-v1-5"
 
     torch_dtype = torch.float16 if torch.cuda.is_available() else torch.float32
@@ -20,7 +18,7 @@ def load_pipeline():
     pipe = StableDiffusionPipeline.from_pretrained(
         model_id,
         torch_dtype=torch_dtype,
-        safety_checker=None,   # keeping it simple (we'll use a manual prompt filter)
+        safety_checker=None,   
     )
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -50,9 +48,7 @@ def add_watermark(img: Image.Image, text: str = "AI Generated"):
     # bottom-right corner
     draw.text((w - 150, h - 30), text)
     return img
-
-
-# Simple content filter (very basic keyword check)
+    
 BLOCKED_KEYWORDS = [
     "nude", "nudity", "nsfw", "blood", "gore",
     "kill", "murder", "suicide", "sex", "porn",
@@ -64,9 +60,9 @@ def is_prompt_allowed(prompt: str) -> bool:
     return not any(word in p for word in BLOCKED_KEYWORDS)
 
 
-# ------------------------------
+
 # 3. Streamlit UI
-# ------------------------------
+
 pipe, device = load_pipeline()
 
 st.set_page_config(page_title="AI Text-to-Image Generator", layout="wide")
@@ -189,3 +185,4 @@ st.markdown(
 - Model outputs may reflect biases from training data; review outputs carefully before using them.
 """
 )
+
